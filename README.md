@@ -2,23 +2,29 @@
 
 [![Dashboard checks](https://github.com/phatcobra/ai-response-evaluation/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/phatcobra/ai-response-evaluation/actions/workflows/test.yml)
 
-**[Live demo](https://phatcobra.github.io/ai-response-evaluation/)** · [Read the separate eight-model study](shortlist-study.pdf) · [Download the offline version](https://github.com/phatcobra/ai-response-evaluation/archive/refs/heads/main.zip)
+**Three different trios of models covered 13/13 observed patterns, matching all nine models.** No pair did. All three trios included Gemma 4 12B. These results come from saved runs on three synthetic tasks.
 
-Which models deserve a second test? How can reviewers see fewer repeated answers without generating more? The dashboard explores the first question. The PDF covers the second using a separate set of saved responses.
+**[Try the live demo in 30 seconds](https://phatcobra.github.io/ai-response-evaluation/)** · [Download the offline version](https://github.com/phatcobra/ai-response-evaluation/archive/refs/heads/main.zip) · [Read the separate eight-model study](shortlist-study.pdf)
+
+1. Select **Example trio**. The dashboard shows **13/13**.
+2. Uncheck **Gemma 4 12B**. Coverage drops to **12/13**. Only lunch pattern **L2** disappears.
+3. Select **All nine**, then uncheck Gemma again. Even the other eight models together miss L2.
 
 Independent, AI-assisted project by Alexander Meisel.
 
 ## 1. Which models would I test next?
 
-Nine models proposed solutions for three synthetic tasks involving deliveries, lunch supplies and news selection. Valid solutions were grouped by which changes they could withstand. For example, two lunch plans with different ingredients count as one pattern if they pass exactly the same stress checks.
+Gemma was the only model to produce a valid lunch plan that passed both L2 checks. One check required 36 fruit portions. The other limited the order to five cartons. The checks ran separately.
 
 ![Nine models across thirteen observed stress-test patterns. The two leaders cover nine each, but Gemma alone covers lunch pattern L2.](coverage.png)
 
-Across **511 nonempty model combinations**, three different trios covered all 13 observed patterns. No pair did. Gemma appeared in all three. These are overlapping combinations of the same saved runs.
+### How the comparison works
+
+I grouped valid delivery, lunch and news plans by the checks they passed. Two plans with the same outcomes count as one pattern. The Python script reads the [coverage table](data/coverage.csv) and counts each pattern once per team across all **511 nonempty combinations** of the nine models. The dashboard lets you change the team and inspect the missing patterns without calling a model.
 
 I would compare a trio with the full group on fresh tasks before paying for a larger rollout. Track missed cases, cost and time. These exploratory results establish neither future performance nor savings.
 
-[Coverage data](data/coverage.csv) · [How the results were scored](METHODS.md)
+[How the results were scored](METHODS.md) · [Reproduce the comparison](#usage)
 
 ## 2. How can a reviewer get more distinct answers?
 
@@ -47,7 +53,7 @@ cd ai-response-evaluation
 
 ## Usage
 
-In the dashboard, deselect Gemma. Lunch pattern L2 disappears even with the other eight models selected. Select Gemma again to restore it.
+Run both commands from the repository root.
 
 ```sh
 python analyze.py

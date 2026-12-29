@@ -62,6 +62,17 @@ class TestAggregates(unittest.TestCase):
         self.assertEqual(len(teams), 511)
         self.assertEqual(len({frozenset(t) for t, _ in teams}), 511)
 
+    def test_removing_gemma_loses_only_l2_in_both_demo_selections(self):
+        models = coverage()
+        target = set().union(*models.values())
+        trio = ("Gemma 4 12B", "Muse Glimmer 30B", "Mistral 7B")
+        for team in (trio, tuple(models)):
+            with self.subTest(team=team):
+                covered = set().union(*(models[name] for name in team))
+                without = set().union(*(models[name] for name in team if name != "Gemma 4 12B"))
+                self.assertEqual(covered, target)
+                self.assertEqual(target - without, {"L2"})
+
     def test_smallest_complete_teams(self):
         teams = list(compare_teams(coverage()))
         target = set().union(*(s for _, s in teams))
