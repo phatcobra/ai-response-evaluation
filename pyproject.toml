@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77,<85"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-response-evaluation"
+version = "1.0.0"
+description = "Reproduce model coverage and answer shortlist comparisons from published summaries."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "phatcobra" }]
+license = "LicenseRef-Proprietary"
+keywords = ["ai-evaluation", "model-comparison", "answer-selection", "reproducibility"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://phatcobra.github.io/ai-response-evaluation/"
+Repository = "https://github.com/phatcobra/ai-response-evaluation"
+Issues = "https://github.com/phatcobra/ai-response-evaluation/issues"
+
+[project.scripts]
+response-evaluation = "ai_response_evaluation.analyze:main"
+
+[project.optional-dependencies]
+dev = ["mypy>=1.15,<3", "pytest>=8.3,<10", "pytest-cov>=6,<8", "ruff>=0.12,<1"]
+
+[tool.setuptools]
+packages = ["ai_response_evaluation"]
+package-dir = { ai_response_evaluation = "." }
+include-package-data = false
+
+[tool.setuptools.package-data]
+ai_response_evaluation = ["data/coverage.csv", "data/shortlists.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "--strict-config --strict-markers"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 96
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["analyze.py", "shortlist.py"]

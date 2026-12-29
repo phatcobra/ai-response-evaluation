@@ -52,19 +52,29 @@ def compare(rounds: Iterable[Iterable[str]], quota: int) -> Scores:
     return Scores(len(first), expected, len(history))
 
 
-if __name__ == "__main__":
-    examples = [
-        ("Repeated leaders", 2, [
-            ["Ana", "Ben", "Cam", "Dee"],
-            ["Ana", "Ben", "Eli", "Fay"],
-            ["Ana", "Ben", "Cam", "Dee"],
-        ]),
+def main() -> None:
+    examples: list[tuple[str, int, list[list[str]]]] = [
+        (
+            "Repeated leaders",
+            2,
+            [
+                ["Ana", "Ben", "Cam", "Dee"],
+                ["Ana", "Ben", "Eli", "Fay"],
+                ["Ana", "Ben", "Cam", "Dee"],
+            ],
+        ),
         # Picking Ana first misses the only chance to select Ben.
         ("No lookahead", 1, [["Ana", "Ben"], ["Ana"]]),
     ]
     print("Fictional examples | distinct answers across all rounds")
     for name, quota, rounds in examples:
         scores = compare(rounds, quota)
-        print(f"{name} (quota {quota}): first {scores.first}, "
-              f"expected random {float(scores.expected_random):.2f}, "
-              f"history-aware {scores.history_aware}")
+        print(
+            f"{name} (quota {quota}): first {scores.first}, "
+            f"expected random {float(scores.expected_random):.2f}, "
+            f"history-aware {scores.history_aware}"
+        )
+
+
+if __name__ == "__main__":
+    main()

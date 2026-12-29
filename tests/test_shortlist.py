@@ -1,13 +1,21 @@
-"""Run with python3 -m unittest -v from this directory."""
+"""Run with python -m unittest -v from the project root."""
 
 import unittest
+from contextlib import redirect_stdout
 from fractions import Fraction
+from io import StringIO
 from itertools import combinations, product
 
-from shortlist import Scores, compare, prefer_new
+from shortlist import Scores, compare, main, prefer_new
 
 
 class TestShortlist(unittest.TestCase):
+    def test_examples_show_a_gain_and_a_loss(self):
+        with redirect_stdout(StringIO()) as out:
+            main()
+        self.assertIn("first 2, expected random 4.25, history-aware 6", out.getvalue())
+        self.assertIn("first 1, expected random 1.50, history-aware 1", out.getvalue())
+
     def test_repeated_leaders(self):
         rows = [["A", "B", "C", "D"], ["A", "B", "E", "F"], ["A", "B", "C", "D"]]
         self.assertEqual(compare(rows, 2), Scores(2, Fraction(17, 4), 6))
@@ -21,16 +29,14 @@ class TestShortlist(unittest.TestCase):
         self.assertEqual(compare(rows, 1).history_aware, 2)
 
     def test_fills_remaining_slots_in_original_order(self):
-        self.assertEqual(prefer_new(["A", "B", "C", "D"], {"A", "C"}, 3),
-                         ["B", "D", "A"])
+        self.assertEqual(prefer_new(["A", "B", "C", "D"], {"A", "C"}, 3), ["B", "D", "A"])
 
     def test_duplicates_do_not_change_eligibility_or_order(self):
         rows = [["C", "C", "A", "B"], ["C", "A", "A"]]
         self.assertEqual(compare(rows, 2), Scores(2, Fraction(8, 3), 2))
 
     def test_spare_slots_expire(self):
-        self.assertEqual(compare([[], ["A"], ["B", "C", "D"]], 2),
-                         Scores(3, Fraction(3), 3))
+        self.assertEqual(compare([[], ["A"], ["B", "C", "D"]], 2), Scores(3, Fraction(3), 3))
         self.assertEqual(compare([], 1), Scores(0, Fraction(0), 0))
 
     def test_random_expectation_against_exhaustive_draws(self):
@@ -39,8 +45,9 @@ class TestShortlist(unittest.TestCase):
             with self.subTest(quota=quota):
                 choices = [combinations(row, min(quota, len(row))) for row in rows]
                 counts = [len(set().union(*draw)) for draw in product(*choices)]
-                self.assertEqual(compare(rows, quota).expected_random,
-                                 Fraction(sum(counts), len(counts)))
+                self.assertEqual(
+                    compare(rows, quota).expected_random, Fraction(sum(counts), len(counts))
+                )
 
     def test_invalid_quota(self):
         for bad in (0, -1, 1.5, True):
