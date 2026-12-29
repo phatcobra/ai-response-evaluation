@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Which models cover the same cases? | Alexander Meisel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5ee;color:#112e40;font:16px/1.48 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:clamp(18px,4vw,48px)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;border-bottom:1px solid #bfcfce;padding-bottom:14px}
+header,b,.small{font-size:12px;letter-spacing:.09em;font-weight:750;color:#006758;text-transform:uppercase}
+h1{font:normal clamp(32px,4.2vw,48px)/1.07 Georgia,serif;margin:26px 0 10px;letter-spacing:-.025em}
+h2{font-size:17px;margin:0 0 14px}
+h3{margin:16px 0 7px;font-size:16px}
+p{margin:7px 0 14px;max-width:75ch}
+.lead{max-width:83ch;color:#345062}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:18px;align-items:start;margin:24px 0}
+section{padding:clamp(16px,2.5vw,25px);border:1px solid #ced8d6;background:white;border-radius:12px}
+.group{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+button{font:600 13px system-ui,sans-serif;background:#e9f2ef;border:1px solid #accdc6;color:#075950;cursor:pointer;padding:9px 11px;border-radius:6px;min-height:39px}
+button:hover{background:#c7e5df}
+label{display:flex;gap:10px;align-items:center;cursor:pointer;border-top:1px solid #dfe8e6;min-height:41px;font-size:14px}
+label span{margin-left:auto;color:#3b5864;font-variant-numeric:tabular-nums}
+input{width:18px;height:18px;accent-color:#007467;margin:0;flex-shrink:0}
+#count{font:normal 46px Georgia,serif;color:#056856}
+#selected{margin-left:10px;font-size:14px}
+#tiles{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tile{display:inline-block;min-width:40px;font-size:13px;text-align:center;border:1px solid #aebfbe;border-radius:5px;padding:7px;color:#405362}
+.on{background:#086c60;color:white;border-color:#086c60}
+#missing{font-size:14px;margin-bottom:0;color:#384f5c}
+details{margin:16px 0 0;color:#345062;font-size:14px}summary{font-weight:650;cursor:pointer}
+.rule{border-top:1px solid #deebe6;padding-top:14px;margin-top:16px}
+.small{display:block;margin:0 0 5px}
+#explanation{font-size:14px;margin:7px 0 10px}
+ul{padding-left:20px}li{margin:5px 0}
+footer{font-size:14px;color:#3e5a67;padding:8px 0 14px}
+a{color:#066155;font-weight:600}
+@media(max-width:730px){article{display:flex;flex-direction:column}section{width:100%}article section+section{order:-1}label{min-height:44px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>Alexander Meisel</span><span>AI evaluation &nbsp; / &nbsp; saved results</span></header>
+<h1>Which models cover the same cases?</h1>
+<p class="lead">Three different trios covered every observed pattern in nine saved model runs. Try removing Gemma from the selected trio. Which lunch plan disappears?</p>
+<noscript>Enable JavaScript to compare model groups, or see the coverage chart in the README.</noscript>
+<article>
+<section>
+<h2>Choose models</h2>
+<div class="group"><button id="trio">Example trio</button><button id="all">All nine</button><button id="none">Clear</button></div>
+<p class="small">Model · Patterns covered individually</p>
+<div id="choices"></div>
+</section>
+<section>
+<div class="small">Distinct patterns covered</div>
+<div id="result" aria-live="polite"><span id="count"></span><span id="selected"></span></div>
+<div id="tiles"></div>
+<p id="missing"></p>
+<p id="explanation">Each check mark means the selected models supplied at least one valid plan with that exact pattern of passed tests. The same pattern only counts once.</p>
+<h3 class="rule">Try a smaller pilot</h3>
+<p id="guidance"></p>
+<details><summary>What each pattern means</summary><p>Each change was tested separately. N = news, R = delivery route, L = lunch supplies.</p><ul id="key"></ul></details>
+<details><summary>Which three trios covered all 13?</summary><ul id="trios"></ul></details>
+</section>
+</article>
+<footer>
+<b>Scope</b>
+<p>This AI-assisted personal project compares saved results from three synthetic development tasks. Teams were selected after scoring. Cost and future performance still need a fresh test. Changing a selection makes no model calls.</p>
+<a href="shortlist-study.pdf">Separate eight-model study (PDF)</a> &nbsp; · &nbsp; <a href="coverage.png">Coverage chart</a> &nbsp; · &nbsp; <a href="data/coverage.csv">Summary data</a>
+</footer>
+</main>
+<script>
+const models = [
+  {
+    "name": "Gemma 4 12B",
+    "ids": [
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "R1",
+      "R3",
+      "R6",
+      "R7",
+      "L2"
+    ]
+  },
+  {
+    "name": "Muse Glimmer 30B",
+    "ids": [
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "R2",
+      "R3",
+      "R6",
+      "R7",
+      "L1"
+    ]
+  },
+  {
+    "name": "Mistral 7B",
+    "ids": [
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "R1",
+      "R4",
+      "R5"
+    ]
+  },
+  {
+    "name": "Phi 4 Mini 3.8B",
+    "ids": [
+      "N1",
+      "N2",
+      "N3",
+      "R1",
+      "R3",
+      "R6"
+    ]
+  },
+  {
+    "name": "DeepSeek Coder V2 16B",
+    "ids": [
+      "N2",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ]
+  },
+  {
+    "name": "Granite 3.3 8B",
+    "ids": [
+      "N1",
+      "N2",
+      "R4",
+      "R6",
+      "R7"
+    ]
+  },
+  {
+    "name": "Qwen 3.5 4B",
+    "ids": [
+      "N1",
+      "N2",
+      "R1"
+    ]
+  },
+  {
+    "name": "Llama 3.2 1B",
+    "ids": [
+      "R1",
+      "L1"
+    ]
+  },
+  {
+    "name": "Llama 3.2 3B",
+    "ids": [
+      "N2",
+      "R5"
+    ]
+  }
+];
+const patterns = {
+  "N1": "Bookings withdrawn",
+  "N2": "Bookings withdrawn, site withdrawn",
+  "N3": "Site withdrawn",
+  "N4": "Staff withdrawn",
+  "R1": "Road closures A, B, C, E, G",
+  "R2": "Road closures A, B, C, F, G",
+  "R3": "Road closures A, B, D, E, F",
+  "R4": "Road closures A, B, D, F, G",
+  "R5": "Road closures A, C, D, E, F",
+  "R6": "Road closures A, C, D, E, G",
+  "R7": "Road closures A, C, D, F, G",
+  "L1": "Need 28 wraps, only five cartons fit",
+  "L2": "Need 36 fruit portions, only five cartons fit"
+};
+function summarize(indices) {
+  const covered = new Set(indices.flatMap(index => models[index].ids));
+  const missing = Object.keys(patterns).filter(id => !covered.has(id));
+  return {covered, missing};
+}
+function fullTrios() {
+  const found = [];
+  for(let i=0;i<models.length;i++)
+    for(let j=i+1;j<models.length;j++)
+      for(let k=j+1;k<models.length;k++)
+        if(!summarize([i,j,k]).missing.length) found.push([i,j,k]);
+  return found;
+}
+const el = id => document.getElementById(id);
+function add(parent, name, text) {
+  const child = document.createElement(name);
+  if(text) child.textContent = text;
+  parent.append(child);
+  return child;
+}
+const boxes = models.map(({name,ids}, index) => {
+  const label = add(el('choices'),'label');
+  const input = add(label,'input');
+  input.type = 'checkbox';
+  label.append(name);
+  add(label,'span',String(ids.length));
+  input.addEventListener('change',render);
+  return input;
+});
+function render() {
+  const selected=boxes.flatMap((box,i) => box.checked ? [i] : []);
+  const {covered,missing}=summarize(selected);
+  el('count').textContent = covered.size+' / 13';
+  el('selected').textContent = selected.length+(selected.length===1?' model':' models');
+  el('tiles').replaceChildren();
+  for(const id of Object.keys(patterns)){
+    const tile=add(el('tiles'),'span',id+(covered.has(id)?' ✓':' –'));
+    tile.className='tile'+(covered.has(id)?' on':'');
+    tile.title=patterns[id];
+  }
+  el('missing').textContent = missing.length ? 'Missing patterns · '+missing.join(', ') : 'All recorded patterns covered.';
+  el('guidance').textContent = !selected.length ? 'Select at least one model to start.' :
+    missing.includes('L2') ? 'Only Gemma produced a lunch plan that passed both the increased fruit test and the five-carton test. Add Gemma to recover L2.' :
+    missing.length ? 'Check the missing patterns before choosing a pilot. Try the example trio to cover all recorded cases.' :
+    selected.length===3 ? 'This is one of the three smallest groups covering all 13 patterns. Compare it with all nine on new tasks before making a rollout decision.' :
+    'You have full coverage on the saved examples. Try the example trio to see whether fewer models can cover the same patterns.';
+}
+function choose(indices){
+  boxes.forEach((box,i)=>box.checked=indices.includes(i));
+  render();
+}
+const trios = fullTrios();
+trios.forEach(team=>add(el('trios'),'li',team.map(i=>models[i].name).join(' + ')));
+Object.entries(patterns).forEach(([id,text])=>add(el('key'),'li',id+' · '+text));
+el('all').onclick=()=>choose(models.map((m,i)=>i));
+el('none').onclick=()=>choose([]);
+el('trio').onclick=()=>choose(trios[0]);
+choose(trios[0]);
+</script>
+</body>
+</html>

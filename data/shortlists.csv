@@ -1,0 +1,17 @@
+model,source,pairs,filled_slots,first_total,random_expected_total,prefer_new_total,higher_than_random,equal_to_random,lower_than_random
+claude_4_sonnet,ordinary,40,799,227,528.67596437,721,40,0,0
+claude_4_sonnet,probability,40,800,231,535.52548428,725,40,0,0
+deepseek_r1,ordinary,40,790,289,542.38002542,722,40,0,0
+deepseek_r1,probability,40,780,386,546.51244309,710,38,1,1
+gemini_2_5_flash,ordinary,40,800,241,533.90667742,720,40,0,0
+gemini_2_5_flash,probability,40,800,328,548.21268132,731,40,0,0
+gemini_2_5_pro,ordinary,40,800,280,547.69155925,735,40,0,0
+gemini_2_5_pro,probability,40,800,245,542.61578235,734,40,0,0
+gpt_4_1,ordinary,40,800,255,533.40569386,725,40,0,0
+gpt_4_1,probability,40,800,277,544.40266351,738,40,0,0
+gpt_4_1_mini,ordinary,40,780,231,520.78430113,706,39,1,0
+gpt_4_1_mini,probability,40,796,259,542.96971729,735,40,0,0
+o3,ordinary,40,795,299,557.58799086,748,40,0,0
+o3,probability,40,800,317,557.82297157,750,40,0,0
+qwen3_235b,ordinary,40,785,235,527.74932384,715,39,1,0
+qwen3_235b,probability,40,765,267,526.52873029,699,40,0,0
