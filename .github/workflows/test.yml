@@ -52,3 +52,35 @@ jobs:
           cd "$RUNNER_TEMP/wheel"
           python -m ai_response_evaluation.analyze > "$RUNNER_TEMP/from-wheel.txt"
           diff -u "$RUNNER_TEMP/from-source.txt" "$RUNNER_TEMP/from-wheel.txt"
+      - name: Stage and check the public dashboard from this commit
+        env:
+          PAGES_ROOT: ${{ runner.temp }}/pages
+        run: |
+          mkdir "$PAGES_ROOT" "$PAGES_ROOT/data"
+          for asset in index.html coverage.png shortlist-study.pdf data/coverage.csv data/shortlists.csv; do
+            git show "HEAD:$asset" > "$PAGES_ROOT/$asset"
+          done
+          python -m unittest -v tests.test_pages
+      - name: Upload the checked dashboard
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/pages
+
+  pages:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
