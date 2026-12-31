@@ -78,6 +78,10 @@ uv run --no-sync python -m pytest -q --cov=analyze --cov=shortlist --cov-branch 
 
 CI also builds a wheel and compares its output byte for byte with the source checkout. See the [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md) before submitting changes.
 
+## Publishing
+
+Pull requests check the dashboard and its downloads without publishing. On a push to `main`, GitHub Pages publishes the checked HTML, chart, study PDF and two public CSV files only after the tests and packaging checks pass. The repository's Pages source must be **GitHub Actions**.
+
 ## Project scope
 
 I used Codex to build the workbench, implement the comparisons and prepare this portfolio edition. The code and analysis were AI-assisted. This edition presents aggregate results and a small, inspectable demonstration. The private workbench, raw transcripts, model responses and service configuration are excluded. The work is independent of my employers.
